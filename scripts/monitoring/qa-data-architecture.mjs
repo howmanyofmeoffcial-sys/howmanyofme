@@ -77,8 +77,11 @@ const censusSurnameRecords = fs.existsSync(censusSurnameRawFile) ? JSON.parse(fs
 const ssa2025Records = fs.existsSync(ssa2025RawFile) ? JSON.parse(fs.readFileSync(ssa2025RawFile, "utf8")).totalRecorded || 0 : 0;
 
 // 4. Ads.txt and Mediavine Verification
-const adsTxtFile = path.join(distDir, "ads.txt");
-const hasAdsTxt = fs.existsSync(adsTxtFile);
+const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
+const hasJourneyAdsTxtRedirect = vercelConfig.redirects?.some(
+  (r) => r.source === "/ads.txt" && r.destination?.includes("adstxt.journeymv.com")
+);
+const hasAdsTxt = hasJourneyAdsTxtRedirect || fs.existsSync(path.join(distDir, "ads.txt"));
 
 console.log("\n[QA AUDIT RESULTS]");
 console.log(`- Sitemap URLs:                ${sitemapUrlCount} (Controlled canonical index)`);
@@ -88,7 +91,7 @@ console.log(`- Normalized Data Store Size:  ${formatBytes(normalizedSize)}`);
 console.log(`- Generated App Index Size:    ${formatBytes(generatedSize)}`);
 console.log(`- Total Client JS Files:       ${jsFileCount} (${formatBytes(totalClientJsBytes)})`);
 console.log(`- Homepage HTML Size:          ${formatBytes(indexHtmlSize)}`);
-console.log(`- Ads.txt Preserved:           ${hasAdsTxt ? "✅ YES" : "❌ NO"}`);
+console.log(`- Journey Ads.txt Active:      ${hasAdsTxt ? "✅ YES (Hosted 301 Redirect)" : "❌ NO"}`);
 console.log(`- SSA 1880-2024 Records:       ${ssaRawRecords.toLocaleString()}`);
 console.log(`- Census 2020 First Names:     ${censusFirstRecords.toLocaleString()}`);
 console.log(`- Census Surnames:             ${censusSurnameRecords.toLocaleString()}`);

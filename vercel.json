@@ -19,7 +19,7 @@
     {
       "source": "/ads.txt",
       "destination": "https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt",
-      "permanent": true
+      "statusCode": 301
     },
 
     { "source": "/index.html",   "destination": "/",          "permanent": true },
