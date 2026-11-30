@@ -34,7 +34,15 @@ const sampleRoutes = [
 const htmlAuditResults = [];
 
 for (const sample of sampleRoutes) {
-  const filePath = path.join(distDir, sample.path);
+  let filePath = path.join(distDir, sample.path);
+  if (!fs.existsSync(filePath)) {
+    const altPath = sample.path.endsWith("/index.html")
+      ? sample.path.replace(/\/index\.html$/, ".html")
+      : sample.path.replace(/\.html$/, "/index.html");
+    if (fs.existsSync(path.join(distDir, altPath))) {
+      filePath = path.join(distDir, altPath);
+    }
+  }
   if (!fs.existsSync(filePath)) {
     htmlAuditResults.push({
       url: sample.url,

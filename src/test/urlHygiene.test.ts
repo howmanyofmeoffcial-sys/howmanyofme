@@ -70,11 +70,20 @@ describe("URL Hygiene, Canonicalization & Legacy Route Rejection Tests", () => {
     expect(random).toBeNull();
   });
 
-  it("verifies vercel.json contains complete 301 redirects for legacy .html pages", () => {
-    const vercelConfig = JSON.parse(
-      fs.readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8")
+  it("verifies public/_redirects contains complete 301 redirects for legacy .html pages and ads.txt", () => {
+    const redirectsRaw = fs.readFileSync(
+      path.resolve(__dirname, "../../public/_redirects"),
+      "utf8"
     );
-    const redirects = vercelConfig.redirects as Array<{ source: string; destination: string; permanent: boolean }>;
+    const redirectLines = redirectsRaw
+      .split("\n")
+      .map((line) => line.trim())
+      .filter((line) => line && !line.startsWith("#"));
+
+    const parsedRedirects = redirectLines.map((line) => {
+      const parts = line.split(/\s+/);
+      return { source: parts[0], destination: parts[1], status: parts[2] };
+    });
 
     const htmlRedirects = [
       { source: "/index.html", destination: "/" },
@@ -92,20 +101,15 @@ describe("URL Hygiene, Canonicalization & Legacy Route Rejection Tests", () => {
     ];
 
     for (const rule of htmlRedirects) {
-      const match = redirects.find((r) => r.source === rule.source);
+      const match = parsedRedirects.find((r) => r.source === rule.source);
       expect(match).toBeDefined();
       expect(match?.destination).toBe(rule.destination);
-      expect(match?.permanent).toBe(true);
+      expect(match?.status).toBe("301");
     }
-  });
 
-  it("verifies trailing slash redirects in vercel.json", () => {
-    const vercelConfig = JSON.parse(
-      fs.readFileSync(path.resolve(__dirname, "../../vercel.json"), "utf8")
-    );
-    const slashRule = vercelConfig.redirects.find((r: any) => r.source === "/:path+/");
-    expect(slashRule).toBeDefined();
-    expect(slashRule.destination).toBe("/:path+");
-    expect(slashRule.permanent).toBe(true);
+    const adsTxtRule = parsedRedirects.find((r) => r.source === "/ads.txt");
+    expect(adsTxtRule).toBeDefined();
+    expect(adsTxtRule?.destination).toContain("adstxt.journeymv.com");
+    expect(adsTxtRule?.status).toBe("301");
   });
 });

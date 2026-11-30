@@ -51,7 +51,9 @@ npm run health:check
 ├── README.md                   # Project overview & developer guide
 ├── package.json                # NPM scripts and dependencies
 ├── astro.config.mjs            # Astro SSG configuration
-├── vercel.json                 # Deployment headers & routing
+├── wrangler.toml               # Cloudflare Pages development configuration
+├── public/_headers             # Cloudflare Pages HTTP headers
+├── public/_redirects           # Cloudflare Pages 301 redirect rules
 ├── src/
 │   ├── pages/                  # Static file-based routes
 │   ├── components/             # Reusable Astro components

@@ -77,10 +77,9 @@ const censusSurnameRecords = fs.existsSync(censusSurnameRawFile) ? JSON.parse(fs
 const ssa2025Records = fs.existsSync(ssa2025RawFile) ? JSON.parse(fs.readFileSync(ssa2025RawFile, "utf8")).totalRecorded || 0 : 0;
 
 // 4. Ads.txt and Mediavine Verification
-const vercelConfig = JSON.parse(fs.readFileSync(path.join(root, "vercel.json"), "utf8"));
-const hasJourneyAdsTxtRedirect = vercelConfig.redirects?.some(
-  (r) => r.source === "/ads.txt" && r.destination?.includes("adstxt.journeymv.com")
-);
+const redirectsFile = path.join(root, "public/_redirects");
+const redirectsContent = fs.existsSync(redirectsFile) ? fs.readFileSync(redirectsFile, "utf8") : "";
+const hasJourneyAdsTxtRedirect = redirectsContent.includes("/ads.txt") && redirectsContent.includes("adstxt.journeymv.com");
 const hasAdsTxt = hasJourneyAdsTxtRedirect || fs.existsSync(path.join(distDir, "ads.txt"));
 
 console.log("\n[QA AUDIT RESULTS]");

@@ -1,0 +1,32 @@
+# Cloudflare Pages 301 Redirect Rules
+# Syntax: [source] [destination] [status]
+
+# 1. Monetization: Journey Ads.txt Redirect
+/ads.txt https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt 301
+
+# 2. Legacy Static .html Extensions -> Canonical Clean URLs
+/index.html / 301
+/contact.html /contact 301
+/privacy.html /privacy 301
+/terms.html /terms 301
+/about.html /about 301
+/about.hml /about 301
+/disclaimer.html /disclaimer 301
+/blog.html /blog 301
+/tools.html /tools 301
+/methodology.html /methodology 301
+/data.html /data 301
+/last-names.html /last-names 301
+/similar-names.html /similar-names 301
+/name-comparison.html /tools/name-comparison 301
+
+# 3. Legacy Blog URLs & Year Variants
+/blog/how-many-people-have-my-name-questions /#faq 301
+/blog/baby-name-trends-2026 /blog/baby-name-trends 301
+/blog/baby-name-trends-* /blog/baby-name-trends 301
+/blog/top-google-baby-name-searches-2026 /blog/top-google-baby-name-searches 301
+/blog/top-google-baby-name-searches-* /blog/top-google-baby-name-searches 301
+/blog/popular-baby-names-california-2026 /blog/popular-baby-names-california 301
+/blog/popular-baby-names-california-* /blog/popular-baby-names-california 301
+/blog/popular-baby-names-texas-2026 /blog/popular-baby-names-texas 301
+/blog/popular-baby-names-texas-* /blog/popular-baby-names-texas 301

@@ -158,7 +158,7 @@ ${evaluatedCohorts
 
 ## 2. Step-by-Step Controlled GSC Rollout Runbook
 
-1. **Deploy Production Build**: Deploy the certified static bundle to Vercel production.
+1. **Deploy Production Build**: Deploy the certified static bundle to Cloudflare Pages production.
 2. **Verify Robots & Sitemap Fetch**: Ensure GSC successfully fetches \`https://howmanyofme.co/sitemap.xml\` with 1,924 submitted URLs.
 3. **Inspect Priority Cohort A & B**: Use the GSC URL Inspection tool **selectively** on 3–5 representative URLs (\`/name/James\`, \`/name/Kyle\`, \`/similar-names/kyle\`).
 4. **Allow Organic Crawl Recrawl Cycle**: Wait for Googlebot's natural re-crawling cycle across the site's short 2.25-click depth directory graph.

@@ -1,16 +1,3 @@
-type ServerlessRequest = {
-  method?: string;
-  query?: Record<string, string | string[] | undefined>;
-};
-
-type ServerlessResponse = {
-  setHeader: (name: string, value: string) => void;
-  status: (code: number) => {
-    json: (payload: unknown) => void;
-    end: (payload?: string) => void;
-  };
-};
-
 interface Person {
   name: string;
   description: string;
@@ -19,19 +6,34 @@ interface Person {
   url: string;
 }
 
-export default async function handler(req: ServerlessRequest, res: ServerlessResponse) {
-  res.setHeader("Access-Control-Allow-Origin", "*");
-  res.setHeader("Cache-Control", "public, s-maxage=86400, stale-while-revalidate=604800");
+export const onRequestOptions = async () => {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Allow": "GET, OPTIONS",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
+};
 
-  if (req.method !== "GET") {
-    return res.status(405).end();
-  }
+export const onRequestGet = async (context: { request: Request }) => {
+  const url = new URL(context.request.url);
+  const raw = url.searchParams.get("name");
+  const name = (raw ?? "").trim().slice(0, 60);
 
-  const raw = req.query?.name;
-  const name = (Array.isArray(raw) ? raw[0] : raw ?? "").toString().trim().slice(0, 60);
+  const defaultHeaders = {
+    "Content-Type": "application/json; charset=utf-8",
+    "Access-Control-Allow-Origin": "*",
+    "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+  };
 
   if (!name) {
-    return res.status(200).json({ people: [] });
+    return new Response(JSON.stringify({ people: [] }), {
+      status: 200,
+      headers: defaultHeaders,
+    });
   }
 
   try {
@@ -45,7 +47,10 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
     });
 
     if (!searchRes.ok) {
-      return res.status(200).json({ people: [] });
+      return new Response(JSON.stringify({ people: [] }), {
+        status: 200,
+        headers: defaultHeaders,
+      });
     }
 
     const searchData = (await searchRes.json()) as {
@@ -97,11 +102,16 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
 
     const people = results
       .filter((r): r is PromiseFulfilledResult<Person> => r.status === "fulfilled" && r.value !== null)
-      .map((r) => r.value)
-      .slice(0, 6);
+      .map((r) => r.value);
 
-    return res.status(200).json({ people });
+    return new Response(JSON.stringify({ people }), {
+      status: 200,
+      headers: defaultHeaders,
+    });
   } catch {
-    return res.status(200).json({ people: [] });
+    return new Response(JSON.stringify({ people: [] }), {
+      status: 200,
+      headers: defaultHeaders,
+    });
   }
-}
+};

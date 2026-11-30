@@ -26,7 +26,10 @@ const validUrlsToTest = [
 
 const validResults = [];
 for (const v of validUrlsToTest) {
-  let filePath = path.join(distDir, v === "/" ? "index.html" : `${v.slice(1)}/index.html`);
+  let filePath = path.join(distDir, v === "/" ? "index.html" : `${v.slice(1)}.html`);
+  if (!fs.existsSync(filePath)) {
+    filePath = path.join(distDir, v === "/" ? "index.html" : `${v.slice(1)}/index.html`);
+  }
   const exists = fs.existsSync(filePath);
   if (exists) {
     const html = fs.readFileSync(filePath, "utf8");
@@ -61,7 +64,10 @@ const invalidUrlsToTest = [
 
 const invalidResults = [];
 for (const inv of invalidUrlsToTest) {
-  let filePath = path.join(distDir, `${inv.slice(1)}/index.html`);
+  let filePath = path.join(distDir, `${inv.slice(1)}.html`);
+  if (!fs.existsSync(filePath)) {
+    filePath = path.join(distDir, `${inv.slice(1)}/index.html`);
+  }
   const exists = fs.existsSync(filePath);
   // An invalid name should NOT exist in dist/
   invalidResults.push({

@@ -36,7 +36,7 @@ The site now operates on a **single, unified, deterministic indexability system*
 - **PART 1 (P0)**: Centralized indexability engine ([`src/lib/seo/indexability.ts`](file:///Users/riponchakma/Downloads/Howmanyofme/src/lib/seo/indexability.ts)).
 - **PART 2 (P0/P1)**: Multi-signal Similar Names recommendation algorithm & indexability gating (492 INDEX / 91 NOINDEX).
 - **PART 3 (P1)**: Core Name-page ViewModel ([`src/lib/names/insights.ts`](file:///Users/riponchakma/Downloads/Howmanyofme/src/lib/names/insights.ts)) & 100% data completeness.
-- **PART 4 (P1)**: URL hygiene & 32 permanent 301 redirects in [`vercel.json`](file:///Users/riponchakma/Downloads/Howmanyofme/vercel.json).
+- **PART 4 (P1)**: URL hygiene & 32 permanent 301 redirects in [`public/_redirects`](file:///Users/riponchakma/Documents/howmanyofme/public/_redirects).
 - **PART 5 (P1)**: Internal linking graph optimization & max 3-click crawl depth ([`src/lib/names/linking.ts`](file:///Users/riponchakma/Downloads/Howmanyofme/src/lib/names/linking.ts)).
 - **PART 6 (P1)**: Data-driven search demand cohorts & 2D priority engine ([`src/lib/seo/performanceData.ts`](file:///Users/riponchakma/Downloads/Howmanyofme/src/lib/seo/performanceData.ts)).
 - **PART 7 (P1)**: Intent-matched SERP titles, descriptions, and AEO summary tables in [`src/pages/name/[name].astro`](file:///Users/riponchakma/Downloads/Howmanyofme/src/pages/name/%5Bname%5D.astro).

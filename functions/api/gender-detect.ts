@@ -1,36 +1,9 @@
-type ServerlessRequest = {
-  method?: string;
-  body?: unknown;
-};
-
-type ServerlessResponse = {
-  setHeader: (name: string, value: string) => void;
-  status: (code: number) => {
-    json: (payload: unknown) => void;
-    end: (payload?: string) => void;
-  };
-};
+interface Env {
+  GENDERIZE_API_KEY?: string;
+}
 
 const FALLBACK_RESPONSE = { ok: false, fallback: true };
 const TIMEOUT_MS = 1200;
-
-function sendJson(res: ServerlessResponse, status: number, payload: unknown) {
-  res.setHeader("Content-Type", "application/json; charset=utf-8");
-  res.status(status).json(payload);
-}
-
-function parseBody(body: unknown): Record<string, unknown> {
-  if (!body) return {};
-  if (typeof body === "string") {
-    try {
-      return JSON.parse(body) as Record<string, unknown>;
-    } catch {
-      return {};
-    }
-  }
-  if (typeof body === "object") return body as Record<string, unknown>;
-  return {};
-}
 
 function cleanName(value: unknown) {
   return typeof value === "string" ? value.trim().replace(/[^A-Za-z]/g, "").slice(0, 80) : "";
@@ -43,7 +16,7 @@ function cleanCountry(value: unknown) {
 }
 
 function logEvent(event: string, meta: Record<string, unknown> = {}) {
-  // Structured log with no secrets — safe to surface in Vercel logs.
+  // Structured log with no secrets — safe to surface in Cloudflare Pages logs.
   try {
     console.log(JSON.stringify({ scope: "gender-detect", event, ...meta }));
   } catch {
@@ -51,40 +24,60 @@ function logEvent(event: string, meta: Record<string, unknown> = {}) {
   }
 }
 
-export default async function handler(req: ServerlessRequest, res: ServerlessResponse) {
-  if (req.method === "OPTIONS") {
-    res.setHeader("Allow", "GET, POST, OPTIONS");
-    return res.status(204).end();
+function jsonResponse(payload: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Access-Control-Allow-Origin": "*",
+      ...extraHeaders,
+    },
+  });
+}
+
+export const onRequestOptions = async () => {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Allow": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Origin": "*",
+      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type",
+    },
+  });
+};
+
+export const onRequestGet = async (context: { request: Request; env: Env }) => {
+  return jsonResponse({
+    ok: true,
+    service: "gender-detect",
+    apiKeyConfigured: Boolean(context.env.GENDERIZE_API_KEY),
+    timeoutMs: TIMEOUT_MS,
+    timestamp: new Date().toISOString(),
+  }, 200, {
+    "Cache-Control": "no-store, max-age=0",
+  });
+};
+
+export const onRequestPost = async (context: { request: Request; env: Env }) => {
+  let body: Record<string, unknown> = {};
+  try {
+    body = (await context.request.json()) as Record<string, unknown>;
+  } catch {
+    body = {};
   }
 
-  // Health check — never exposes the key, only whether it is configured.
-  if (req.method === "GET") {
-    return sendJson(res, 200, {
-      ok: true,
-      service: "gender-detect",
-      apiKeyConfigured: Boolean(process.env.GENDERIZE_API_KEY),
-      timeoutMs: TIMEOUT_MS,
-      timestamp: new Date().toISOString(),
-    });
-  }
-
-  if (req.method !== "POST") {
-    res.setHeader("Allow", "GET, POST, OPTIONS");
-    return sendJson(res, 405, { ok: false, error: "METHOD_NOT_ALLOWED" });
-  }
-
-  const body = parseBody(req.body);
   const name = cleanName(body.name);
   const country = cleanCountry(body.country);
-  const apiKey = process.env.GENDERIZE_API_KEY;
+  const apiKey = context.env.GENDERIZE_API_KEY;
 
   if (!name) {
     logEvent("invalid_name", { hasKey: Boolean(apiKey) });
-    return sendJson(res, 200, FALLBACK_RESPONSE);
+    return jsonResponse(FALLBACK_RESPONSE);
   }
   if (!apiKey) {
     logEvent("missing_api_key");
-    return sendJson(res, 200, FALLBACK_RESPONSE);
+    return jsonResponse(FALLBACK_RESPONSE);
   }
 
   const nameLen = name.length;
@@ -105,7 +98,7 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
 
     if (!response.ok) {
       logEvent("upstream_error", { status: response.status, nameLen, country, durationMs: Date.now() - start });
-      return sendJson(res, 200, FALLBACK_RESPONSE);
+      return jsonResponse(FALLBACK_RESPONSE);
     }
 
     const data = (await response.json()) as {
@@ -117,11 +110,11 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
 
     if ((data.gender !== "male" && data.gender !== "female") || typeof data.probability !== "number") {
       logEvent("unrecognized", { nameLen, country, durationMs: Date.now() - start });
-      return sendJson(res, 200, FALLBACK_RESPONSE);
+      return jsonResponse(FALLBACK_RESPONSE);
     }
 
     logEvent("ok", { nameLen, country, gender: data.gender, durationMs: Date.now() - start });
-    return sendJson(res, 200, {
+    return jsonResponse({
       ok: true,
       fallback: false,
       name: typeof data.name === "string" ? data.name : name,
@@ -138,8 +131,8 @@ export default async function handler(req: ServerlessRequest, res: ServerlessRes
       durationMs: Date.now() - start,
       errorType: (err as { name?: string } | null)?.name || "Error",
     });
-    return sendJson(res, 200, FALLBACK_RESPONSE);
+    return jsonResponse(FALLBACK_RESPONSE);
   } finally {
     clearTimeout(timeout);
   }
-}
+};
