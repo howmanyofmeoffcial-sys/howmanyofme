@@ -5,8 +5,9 @@ Official, evidence-backed demographic platform estimating name frequencies, livi
 ---
 
 ## ⚡ Tech Stack
-- **Core Framework**: [Astro](https://astro.build/) (Static Site Generation / SSG)
+- **Core Framework**: [Astro](https://astro.build/) (Static Site Generation / SSG, `build.format: 'file'`)
 - **UI Islands**: [React](https://react.dev/) + [Tailwind CSS](https://tailwindcss.com/)
+- **Hosting & Edge APIs**: [Cloudflare Pages](https://pages.cloudflare.com/) + Pages Functions (`functions/api/*`)
 - **Data Engine**: Official U.S. Social Security Administration (1880–2024) + U.S. Decennial Census (2020)
 - **Quality & Monitoring**: Vitest, TypeScript, Automated Node.js Health Engines
 
@@ -50,10 +51,12 @@ npm run health:check
 ├── AGENTS.md                   # AI Agent operating manual & rules
 ├── README.md                   # Project overview & developer guide
 ├── package.json                # NPM scripts and dependencies
-├── astro.config.mjs            # Astro SSG configuration
-├── wrangler.toml               # Cloudflare Pages development configuration
-├── public/_headers             # Cloudflare Pages HTTP headers
-├── public/_redirects           # Cloudflare Pages 301 redirect rules
+├── astro.config.mjs            # Astro SSG configuration (file format, no trailing slash)
+├── public/
+│   ├── _redirects              # Cloudflare Pages 301 redirects
+│   ├── _headers                # Cloudflare Pages cache & noindex headers
+│   └── _routes.json            # Cloudflare Pages Functions routing (/api/* only)
+├── functions/                  # Cloudflare Pages Functions (/api/famous-people, /api/gender-detect)
 ├── src/
 │   ├── pages/                  # Static file-based routes
 │   ├── components/             # Reusable Astro components
@@ -74,5 +77,6 @@ Comprehensive documentation is available in the [`docs/`](./docs/README.md) dire
 - [Data Platform & Pipeline](./docs/data/DATA_PLATFORM.md) — Ingestion pipeline & math methodology.
 - [SEO Operating System](./docs/seo/SEO_OPERATING_SYSTEM.md) — GSC clusters & query management.
 - [Site Health Runbook](./docs/operations/SITE_HEALTH_RUNBOOK.md) — Operational triage & troubleshooting.
+- [Cloudflare Pages Migration Runbook](./docs/operations/CLOUDFLARE_MIGRATION.md) — Cloudflare Pages setup, verification & cutover checklist.
 - [Monetization & Zero-CLS Specs](./docs/monetization/MONETIZATION.md) — AdSlot container engineering.
 - [Historical Phase Archives](./docs/archive/README.md) — Historical reports (Phases 1–17).

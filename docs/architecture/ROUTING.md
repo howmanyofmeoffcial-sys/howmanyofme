@@ -31,4 +31,8 @@ HowManyOfMe.co enforces strict, permanent canonical route patterns. Every page h
   1. Expected canonical routes.
   2. Generated HTML outputs in `dist/`.
   3. Registered URLs in `sitemap.xml`.
-- Trailing slash policy: Clean trailing slash removal (`/name/john` instead of `/name/john/`) with automated canonical matching.
+- Trailing slash policy: Clean trailing slash removal (`/name/john` instead of `/name/john/`) with automated canonical matching, enforced at build time via `trailingSlash: 'never'` and `build: { format: 'file' }` in `astro.config.mjs` plus Cloudflare Pages automatic HTML normalization.
+- Cloudflare Pages edge routing files:
+  - `public/_redirects`: Explicit 301 redirects for legacy root `.html` URLs, `/ads.txt`, `/blog/how-many-people-have-my-name-questions`, and 2020–2035 year-suffixed blog aliases.
+  - `public/_headers`: Immutable caching for `/_astro/*` and `X-Robots-Tag: noindex` for `*.pages.dev` preview/staging origins.
+  - `public/_routes.json`: Limits Pages Function execution strictly to `/api/*`.

@@ -2,6 +2,8 @@
 
 Before merging any pull request or deploying a release to production, the complete validation chain MUST pass with 0 errors.
 
+For Cloudflare Pages deployment settings, host-parity verification (`npm run validate:host-parity`), and cutover/rollback steps, see [`docs/operations/CLOUDFLARE_MIGRATION.md`](./CLOUDFLARE_MIGRATION.md).
+
 ---
 
 ## 1. Full Pre-Deployment Command Sequence
