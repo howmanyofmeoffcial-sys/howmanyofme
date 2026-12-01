@@ -5,17 +5,41 @@ interface Env {
 const FALLBACK_RESPONSE = { ok: false, fallback: true };
 const TIMEOUT_MS = 1200;
 
-function cleanName(value: unknown) {
+function jsonResponse(payload: unknown, status = 200, extraHeaders: Record<string, string> = {}): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      ...extraHeaders,
+    },
+  });
+}
+
+async function parseBody(request: Request): Promise<Record<string, unknown>> {
+  try {
+    const text = await request.text();
+    if (!text) return {};
+    const parsed: unknown = JSON.parse(text);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return parsed as Record<string, unknown>;
+    }
+    return {};
+  } catch {
+    return {};
+  }
+}
+
+function cleanName(value: unknown): string {
   return typeof value === "string" ? value.trim().replace(/[^A-Za-z]/g, "").slice(0, 80) : "";
 }
 
-function cleanCountry(value: unknown) {
+function cleanCountry(value: unknown): string {
   if (typeof value !== "string") return "";
   const country = value.trim().toUpperCase();
   return /^[A-Z]{2}$/.test(country) ? country : "";
 }
 
-function logEvent(event: string, meta: Record<string, unknown> = {}) {
+function logEvent(event: string, meta: Record<string, unknown> = {}): void {
   // Structured log with no secrets — safe to surface in Cloudflare Pages logs.
   try {
     console.log(JSON.stringify({ scope: "gender-detect", event, ...meta }));
@@ -24,52 +48,41 @@ function logEvent(event: string, meta: Record<string, unknown> = {}) {
   }
 }
 
-function jsonResponse(payload: unknown, status = 200, extraHeaders: Record<string, string> = {}) {
-  return new Response(JSON.stringify(payload), {
-    status,
-    headers: {
-      "Content-Type": "application/json; charset=utf-8",
-      "Access-Control-Allow-Origin": "*",
-      ...extraHeaders,
-    },
-  });
-}
+export const onRequest: PagesFunction<Env> = async (context) => {
+  const { request, env } = context;
 
-export const onRequestOptions = async () => {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Allow": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    },
-  });
-};
-
-export const onRequestGet = async (context: { request: Request; env: Env }) => {
-  return jsonResponse({
-    ok: true,
-    service: "gender-detect",
-    apiKeyConfigured: Boolean(context.env.GENDERIZE_API_KEY),
-    timeoutMs: TIMEOUT_MS,
-    timestamp: new Date().toISOString(),
-  }, 200, {
-    "Cache-Control": "no-store, max-age=0",
-  });
-};
-
-export const onRequestPost = async (context: { request: Request; env: Env }) => {
-  let body: Record<string, unknown> = {};
-  try {
-    body = (await context.request.json()) as Record<string, unknown>;
-  } catch {
-    body = {};
+  if (request.method === "OPTIONS") {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        Allow: "GET, POST, OPTIONS",
+      },
+    });
   }
 
+  // Health check — never exposes the key, only whether it is configured.
+  if (request.method === "GET") {
+    return jsonResponse({
+      ok: true,
+      service: "gender-detect",
+      apiKeyConfigured: Boolean(env.GENDERIZE_API_KEY),
+      timeoutMs: TIMEOUT_MS,
+      timestamp: new Date().toISOString(),
+    });
+  }
+
+  if (request.method !== "POST") {
+    return jsonResponse(
+      { ok: false, error: "METHOD_NOT_ALLOWED" },
+      405,
+      { Allow: "GET, POST, OPTIONS" },
+    );
+  }
+
+  const body = await parseBody(request);
   const name = cleanName(body.name);
   const country = cleanCountry(body.country);
-  const apiKey = context.env.GENDERIZE_API_KEY;
+  const apiKey = env.GENDERIZE_API_KEY;
 
   if (!name) {
     logEvent("invalid_name", { hasKey: Boolean(apiKey) });

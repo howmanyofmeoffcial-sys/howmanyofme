@@ -1,3 +1,5 @@
+interface Env {}
+
 interface Person {
   name: string;
   description: string;
@@ -6,34 +8,48 @@ interface Person {
   url: string;
 }
 
-export const onRequestOptions = async () => {
-  return new Response(null, {
-    status: 204,
-    headers: {
-      "Allow": "GET, OPTIONS",
-      "Access-Control-Allow-Origin": "*",
-      "Access-Control-Allow-Methods": "GET, OPTIONS",
-      "Access-Control-Allow-Headers": "Content-Type",
-    },
-  });
+const RESPONSE_HEADERS = {
+  "Access-Control-Allow-Origin": "*",
+  "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+  "Content-Type": "application/json; charset=utf-8",
 };
 
-export const onRequestGet = async (context: { request: Request }) => {
-  const url = new URL(context.request.url);
-  const raw = url.searchParams.get("name");
-  const name = (raw ?? "").trim().slice(0, 60);
+function jsonResponse(payload: unknown, status = 200): Response {
+  return new Response(JSON.stringify(payload), {
+    status,
+    headers: RESPONSE_HEADERS,
+  });
+}
 
-  const defaultHeaders = {
-    "Content-Type": "application/json; charset=utf-8",
-    "Access-Control-Allow-Origin": "*",
-    "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
-  };
+export const onRequest: PagesFunction<Env> = async (context) => {
+  const { request } = context;
+
+  if (request.method !== "GET") {
+    return new Response(null, {
+      status: 405,
+      headers: {
+        "Access-Control-Allow-Origin": "*",
+        "Cache-Control": "public, s-maxage=86400, stale-while-revalidate=604800",
+      },
+    });
+  }
+
+  const reqUrl = new URL(request.url);
+  const raw = reqUrl.searchParams.get("name") ?? "";
+  const name = raw.trim().slice(0, 60);
 
   if (!name) {
-    return new Response(JSON.stringify({ people: [] }), {
-      status: 200,
-      headers: defaultHeaders,
-    });
+    return jsonResponse({ people: [] });
+  }
+
+  const cacheUrl = new URL(reqUrl.origin + reqUrl.pathname);
+  cacheUrl.searchParams.set("name", name.toLowerCase());
+  const cacheKey = new Request(cacheUrl.toString(), { method: "GET" });
+  const cache = caches.default;
+
+  const cached = await cache.match(cacheKey);
+  if (cached) {
+    return cached;
   }
 
   try {
@@ -47,10 +63,7 @@ export const onRequestGet = async (context: { request: Request }) => {
     });
 
     if (!searchRes.ok) {
-      return new Response(JSON.stringify({ people: [] }), {
-        status: 200,
-        headers: defaultHeaders,
-      });
+      return jsonResponse({ people: [] });
     }
 
     const searchData = (await searchRes.json()) as {
@@ -59,6 +72,7 @@ export const onRequestGet = async (context: { request: Request }) => {
 
     const hits = searchData?.query?.search ?? [];
 
+    let summarySucceeded = hits.length === 0;
     const results = await Promise.allSettled(
       hits.slice(0, 8).map(async (hit): Promise<Person | null> => {
         const summaryUrl =
@@ -70,6 +84,7 @@ export const onRequestGet = async (context: { request: Request }) => {
         });
 
         if (!summaryRes.ok) return null;
+        summarySucceeded = true;
 
         const data = (await summaryRes.json()) as {
           type?: string;
@@ -100,18 +115,19 @@ export const onRequestGet = async (context: { request: Request }) => {
       }),
     );
 
+    if (!summarySucceeded) {
+      return jsonResponse({ people: [] });
+    }
+
     const people = results
       .filter((r): r is PromiseFulfilledResult<Person> => r.status === "fulfilled" && r.value !== null)
-      .map((r) => r.value);
+      .map((r) => r.value)
+      .slice(0, 6);
 
-    return new Response(JSON.stringify({ people }), {
-      status: 200,
-      headers: defaultHeaders,
-    });
+    const response = jsonResponse({ people });
+    context.waitUntil(cache.put(cacheKey, response.clone()));
+    return response;
   } catch {
-    return new Response(JSON.stringify({ people: [] }), {
-      status: 200,
-      headers: defaultHeaders,
-    });
+    return jsonResponse({ people: [] });
   }
 };

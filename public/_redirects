@@ -1,32 +1,86 @@
-# Cloudflare Pages 301 Redirect Rules
-# Syntax: [source] [destination] [status]
+/ads.txt  https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt  301
 
-# 1. Monetization: Journey Ads.txt Redirect
-/ads.txt https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt 301
+/index.html  /  301
+/contact.html  /contact  301
+/privacy.html  /privacy  301
+/terms.html  /terms  301
+/about.html  /about  301
+/about.hml  /about  301
+/disclaimer.html  /disclaimer  301
+/blog.html  /blog  301
+/tools.html  /tools  301
+/methodology.html  /methodology  301
+/data.html  /data  301
+/last-names.html  /last-names  301
+/similar-names.html  /similar-names  301
+/name-comparison.html  /tools/name-comparison  301
 
-# 2. Legacy Static .html Extensions -> Canonical Clean URLs
-/index.html / 301
-/contact.html /contact 301
-/privacy.html /privacy 301
-/terms.html /terms 301
-/about.html /about 301
-/about.hml /about 301
-/disclaimer.html /disclaimer 301
-/blog.html /blog 301
-/tools.html /tools 301
-/methodology.html /methodology 301
-/data.html /data 301
-/last-names.html /last-names 301
-/similar-names.html /similar-names 301
-/name-comparison.html /tools/name-comparison 301
+/blog/how-many-people-have-my-name-questions  /#faq  301
 
-# 3. Legacy Blog URLs & Year Variants
-/blog/how-many-people-have-my-name-questions /#faq 301
-/blog/baby-name-trends-2026 /blog/baby-name-trends 301
-/blog/baby-name-trends-* /blog/baby-name-trends 301
-/blog/top-google-baby-name-searches-2026 /blog/top-google-baby-name-searches 301
-/blog/top-google-baby-name-searches-* /blog/top-google-baby-name-searches 301
-/blog/popular-baby-names-california-2026 /blog/popular-baby-names-california 301
-/blog/popular-baby-names-california-* /blog/popular-baby-names-california 301
-/blog/popular-baby-names-texas-2026 /blog/popular-baby-names-texas 301
-/blog/popular-baby-names-texas-* /blog/popular-baby-names-texas 301
+/blog/baby-name-trends-2020  /blog/baby-name-trends  301
+/blog/baby-name-trends-2021  /blog/baby-name-trends  301
+/blog/baby-name-trends-2022  /blog/baby-name-trends  301
+/blog/baby-name-trends-2023  /blog/baby-name-trends  301
+/blog/baby-name-trends-2024  /blog/baby-name-trends  301
+/blog/baby-name-trends-2025  /blog/baby-name-trends  301
+/blog/baby-name-trends-2026  /blog/baby-name-trends  301
+/blog/baby-name-trends-2027  /blog/baby-name-trends  301
+/blog/baby-name-trends-2028  /blog/baby-name-trends  301
+/blog/baby-name-trends-2029  /blog/baby-name-trends  301
+/blog/baby-name-trends-2030  /blog/baby-name-trends  301
+/blog/baby-name-trends-2031  /blog/baby-name-trends  301
+/blog/baby-name-trends-2032  /blog/baby-name-trends  301
+/blog/baby-name-trends-2033  /blog/baby-name-trends  301
+/blog/baby-name-trends-2034  /blog/baby-name-trends  301
+/blog/baby-name-trends-2035  /blog/baby-name-trends  301
+
+/blog/top-google-baby-name-searches-2020  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2021  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2022  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2023  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2024  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2025  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2026  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2027  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2028  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2029  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2030  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2031  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2032  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2033  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2034  /blog/top-google-baby-name-searches  301
+/blog/top-google-baby-name-searches-2035  /blog/top-google-baby-name-searches  301
+
+/blog/popular-baby-names-california-2020  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2021  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2022  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2023  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2024  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2025  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2026  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2027  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2028  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2029  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2030  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2031  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2032  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2033  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2034  /blog/popular-baby-names-california  301
+/blog/popular-baby-names-california-2035  /blog/popular-baby-names-california  301
+
+/blog/popular-baby-names-texas-2020  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2021  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2022  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2023  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2024  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2025  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2026  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2027  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2028  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2029  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2030  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2031  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2032  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2033  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2034  /blog/popular-baby-names-texas  301
+/blog/popular-baby-names-texas-2035  /blog/popular-baby-names-texas  301

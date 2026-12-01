@@ -11,8 +11,9 @@ node_modules
 dist
 dist-ssr
 .astro
-.wrangler
 .env
+.dev.vars
+.wrangler/
 *.local
 
 # Editor directories and files

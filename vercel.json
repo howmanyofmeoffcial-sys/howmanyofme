@@ -1,0 +1,93 @@
+{
+  "framework": "astro",
+  "trailingSlash": false,
+
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [{ "type": "host", "value": "www.howmanyofme.co" }],
+      "destination": "https://howmanyofme.co/:path*",
+      "permanent": true
+    },
+
+    {
+      "source": "/:path+/",
+      "destination": "/:path+",
+      "permanent": true
+    },
+
+    {
+      "source": "/ads.txt",
+      "destination": "https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt",
+      "statusCode": 301
+    },
+
+    { "source": "/index.html",   "destination": "/",          "permanent": true },
+    { "source": "/contact.html", "destination": "/contact",   "permanent": true },
+    { "source": "/privacy.html", "destination": "/privacy",   "permanent": true },
+    { "source": "/terms.html",   "destination": "/terms",     "permanent": true },
+    { "source": "/about.html",   "destination": "/about",     "permanent": true },
+    { "source": "/about.hml",    "destination": "/about",     "permanent": true },
+    { "source": "/disclaimer.html", "destination": "/disclaimer", "permanent": true },
+    { "source": "/blog.html",    "destination": "/blog",      "permanent": true },
+    { "source": "/tools.html",   "destination": "/tools",     "permanent": true },
+    { "source": "/methodology.html", "destination": "/methodology", "permanent": true },
+    { "source": "/data.html",    "destination": "/data",      "permanent": true },
+    { "source": "/last-names.html", "destination": "/last-names", "permanent": true },
+    { "source": "/similar-names.html", "destination": "/similar-names", "permanent": true },
+    { "source": "/name-comparison.html", "destination": "/tools/name-comparison", "permanent": true },
+
+    { "source": "/tools/:path+.html", "destination": "/tools/:path+", "permanent": true },
+    { "source": "/blog/:path+.html", "destination": "/blog/:path+", "permanent": true },
+    { "source": "/name/:path+.html", "destination": "/name/:path+", "permanent": true },
+    { "source": "/similar-names/:path+.html", "destination": "/similar-names/:path+", "permanent": true },
+    { "source": "/people/:path+.html", "destination": "/people/:path+", "permanent": true },
+    { "source": "/last-name/:path+.html", "destination": "/last-name/:path+", "permanent": true },
+
+    {
+      "source": "/blog/how-many-people-have-my-name-questions",
+      "destination": "/#faq",
+      "permanent": true
+    },
+    {
+      "source": "/blog/baby-name-trends-2026",
+      "destination": "/blog/baby-name-trends",
+      "permanent": true
+    },
+    {
+      "source": "/blog/baby-name-trends-:year(20\\d{2})",
+      "destination": "/blog/baby-name-trends",
+      "permanent": true
+    },
+    {
+      "source": "/blog/top-google-baby-name-searches-2026",
+      "destination": "/blog/top-google-baby-name-searches",
+      "permanent": true
+    },
+    {
+      "source": "/blog/top-google-baby-name-searches-:year(20\\d{2})",
+      "destination": "/blog/top-google-baby-name-searches",
+      "permanent": true
+    },
+    {
+      "source": "/blog/popular-baby-names-california-2026",
+      "destination": "/blog/popular-baby-names-california",
+      "permanent": true
+    },
+    {
+      "source": "/blog/popular-baby-names-california-:year(20\\d{2})",
+      "destination": "/blog/popular-baby-names-california",
+      "permanent": true
+    },
+    {
+      "source": "/blog/popular-baby-names-texas-2026",
+      "destination": "/blog/popular-baby-names-texas",
+      "permanent": true
+    },
+    {
+      "source": "/blog/popular-baby-names-texas-:year(20\\d{2})",
+      "destination": "/blog/popular-baby-names-texas",
+      "permanent": true
+    }
+  ]
+}
