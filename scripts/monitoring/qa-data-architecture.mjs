@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadRedirectsFile } from "../lib/parseRedirects.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
@@ -77,9 +78,11 @@ const censusSurnameRecords = fs.existsSync(censusSurnameRawFile) ? JSON.parse(fs
 const ssa2025Records = fs.existsSync(ssa2025RawFile) ? JSON.parse(fs.readFileSync(ssa2025RawFile, "utf8")).totalRecorded || 0 : 0;
 
 // 4. Ads.txt and Mediavine Verification
-const redirectsFile = path.join(root, "public/_redirects");
-const redirectsContent = fs.existsSync(redirectsFile) ? fs.readFileSync(redirectsFile, "utf8") : "";
-const hasJourneyAdsTxtRedirect = redirectsContent.includes("/ads.txt") && redirectsContent.includes("adstxt.journeymv.com");
+const redirectsPath = path.join(root, "public/_redirects");
+const redirects = fs.existsSync(redirectsPath) ? loadRedirectsFile(redirectsPath) : [];
+const hasJourneyAdsTxtRedirect = redirects.some(
+  (r) => r.source === "/ads.txt" && r.destination?.includes("adstxt.journeymv.com") && r.status === 301
+);
 const hasAdsTxt = hasJourneyAdsTxtRedirect || fs.existsSync(path.join(distDir, "ads.txt"));
 
 console.log("\n[QA AUDIT RESULTS]");

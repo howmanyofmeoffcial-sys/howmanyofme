@@ -5,6 +5,7 @@ import { normalizeName } from "../lib/names/normalizeName";
 import { getNameUrl, getNameAbsoluteUrl, getSimilarNamesUrl, getLetterUrl, getToolUrl, getBlogUrl } from "../lib/seo/canonicalUrl";
 import { getName } from "../lib/names/getName";
 import { evaluateNameIndexability, evaluateSimilarNamesIndexability, BLOCKED_NAME_ENTITIES } from "../lib/seo/indexability";
+import { loadRedirectsFile } from "../../scripts/lib/parseRedirects.mjs";
 
 describe("URL Hygiene, Canonicalization & Legacy Route Rejection Tests", () => {
   it("normalizes case-sensitive variants to standard TitleCase canonical slugs", () => {
@@ -70,26 +71,15 @@ describe("URL Hygiene, Canonicalization & Legacy Route Rejection Tests", () => {
     expect(random).toBeNull();
   });
 
-  it("verifies public/_redirects contains complete 301 redirects for legacy .html pages and ads.txt", () => {
-    const redirectsRaw = fs.readFileSync(
-      path.resolve(__dirname, "../../public/_redirects"),
-      "utf8"
-    );
-    const redirectLines = redirectsRaw
-      .split("\n")
-      .map((line) => line.trim())
-      .filter((line) => line && !line.startsWith("#"));
-
-    const parsedRedirects = redirectLines.map((line) => {
-      const parts = line.split(/\s+/);
-      return { source: parts[0], destination: parts[1], status: parts[2] };
-    });
+  it("verifies public/_redirects contains complete 301 redirects for legacy .html pages, /ads.txt, and year patterns", () => {
+    const redirects = loadRedirectsFile(path.resolve(__dirname, "../../public/_redirects"));
 
     const htmlRedirects = [
       { source: "/index.html", destination: "/" },
       { source: "/privacy.html", destination: "/privacy" },
       { source: "/terms.html", destination: "/terms" },
       { source: "/about.html", destination: "/about" },
+      { source: "/about.hml", destination: "/about" },
       { source: "/contact.html", destination: "/contact" },
       { source: "/disclaimer.html", destination: "/disclaimer" },
       { source: "/methodology.html", destination: "/methodology" },
@@ -98,18 +88,45 @@ describe("URL Hygiene, Canonicalization & Legacy Route Rejection Tests", () => {
       { source: "/blog.html", destination: "/blog" },
       { source: "/last-names.html", destination: "/last-names" },
       { source: "/similar-names.html", destination: "/similar-names" },
+      { source: "/name-comparison.html", destination: "/tools/name-comparison" },
     ];
 
     for (const rule of htmlRedirects) {
-      const match = parsedRedirects.find((r) => r.source === rule.source);
+      const match = redirects.find((r) => r.source === rule.source);
       expect(match).toBeDefined();
       expect(match?.destination).toBe(rule.destination);
-      expect(match?.status).toBe("301");
+      expect(match?.status).toBe(301);
     }
 
-    const adsTxtRule = parsedRedirects.find((r) => r.source === "/ads.txt");
+    const adsTxtRule = redirects.find((r) => r.source === "/ads.txt");
     expect(adsTxtRule).toBeDefined();
-    expect(adsTxtRule?.destination).toContain("adstxt.journeymv.com");
-    expect(adsTxtRule?.status).toBe("301");
+    expect(adsTxtRule?.destination).toBe(
+      "https://adstxt.journeymv.com/sites/4521ab76-baf8-4ec9-ae60-73e3b33b5a2b/ads.txt"
+    );
+    expect(adsTxtRule?.status).toBe(301);
+
+    const yearFamilies = [
+      "/blog/baby-name-trends",
+      "/blog/top-google-baby-name-searches",
+      "/blog/popular-baby-names-california",
+      "/blog/popular-baby-names-texas",
+    ];
+    for (const base of yearFamilies) {
+      for (let year = 2020; year <= 2035; year++) {
+        const match = redirects.find((r) => r.source === `${base}-${year}`);
+        expect(match).toBeDefined();
+        expect(match?.destination).toBe(base);
+        expect(match?.status).toBe(301);
+      }
+    }
+  });
+
+  it("verifies trailingSlash is 'never' and build.format is 'file' in astro.config.mjs", () => {
+    const astroConfigText = fs.readFileSync(
+      path.resolve(__dirname, "../../astro.config.mjs"),
+      "utf8"
+    );
+    expect(astroConfigText).toMatch(/trailingSlash:\s*['"]never['"]/);
+    expect(astroConfigText).toMatch(/build:\s*\{[\s\S]*?format:\s*['"]file['"]/);
   });
 });

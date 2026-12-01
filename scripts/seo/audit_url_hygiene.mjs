@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { loadRedirectsFile } from "../lib/parseRedirects.mjs";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, "../..");
@@ -79,16 +80,8 @@ const canonicalInventory = {
 const totalCanonicalUrls = Object.values(canonicalInventory).reduce((a, b) => a + b, 0);
 
 // 2. Audit Cloudflare Pages Redirects
-const redirectsFile = path.join(root, "public/_redirects");
-const redirectsContent = fs.existsSync(redirectsFile) ? fs.readFileSync(redirectsFile, "utf8") : "";
-const redirects = redirectsContent
-  .split("\n")
-  .map((l) => l.trim())
-  .filter((l) => l && !l.startsWith("#"))
-  .map((l) => {
-    const parts = l.split(/\s+/);
-    return { source: parts[0], destination: parts[1], permanent: parts[2] === "301" };
-  });
+const redirectsPath = path.join(root, "public/_redirects");
+const redirects = fs.existsSync(redirectsPath) ? loadRedirectsFile(redirectsPath) : [];
 
 // 3. Known Legacy & GSC Patterns Classification
 const gscLegacyPatterns = [
@@ -224,7 +217,7 @@ console.log(`  - 301 Redirects:                  ${classificationCounts.REDIRECT
 console.log(`  - 410 Removed Categories:         ${classificationCounts.REMOVED_410}`);
 console.log(`  - 404 Clean Non-Existent:         ${classificationCounts.CLEAN_404}`);
 console.log(`  - Unknown Review:                 ${classificationCounts.UNKNOWN_REVIEW}`);
-console.log(`Active Cloudflare 301 Redirect Rules:   ${redirects.length}`);
+console.log(`Active Pages 301 Redirect Rules:    ${redirects.length}`);
 console.log(`Malformed URLs Found in dist:       ${malformedUrlsFound}`);
 console.log(`Canonical Tag Mismatches:           ${canonicalMismatches}`);
 console.log(`Sitemap Valid URLs:                 ${sitemapUrlsCount}`);
@@ -261,7 +254,7 @@ ${gscLegacyPatterns.map((p) => `| \`${p.pattern}\` | **${p.type}** | ${p.destina
 - **Sitemap Valid Indexable URLs**: ${sitemapUrlsCount}
 - **Sitemap 301 / 404 / Noindex Errors**: ${sitemapRedirects + sitemap404 + sitemapNoindex}
 - **Internal Links to Legacy \`.html\`**: ${legacyHtmlInternalLinks}
-- **Trailing Slash Policy**: Strict \`never\` across Astro, Cloudflare Pages router, sitemaps, and canonicals.
+- **Trailing Slash Policy**: Strict \`never\` across Astro (\`build.format: 'file'\`), Cloudflare Pages router, sitemaps, and canonicals.
 `;
 
 fs.writeFileSync(path.join(reportsDir, "URL_HEALTH_AUDIT.md"), reportMd, "utf8");

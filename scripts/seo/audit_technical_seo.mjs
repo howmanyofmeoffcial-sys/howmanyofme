@@ -16,33 +16,31 @@ if (!fs.existsSync(distDir)) {
   process.exit(1);
 }
 
+function resolveSamplePath(relBase) {
+  if (relBase === "index") return "index.html";
+  const filePath = `${relBase}.html`;
+  return fs.existsSync(path.join(distDir, filePath)) ? filePath : `${relBase}/index.html`;
+}
+
 // 1. Audit representative production HTML files
 const sampleRoutes = [
-  { url: "/name/Kyle", path: "name/Kyle/index.html", family: "name-page" },
-  { url: "/name/Emma", path: "name/Emma/index.html", family: "name-page" },
-  { url: "/name/James", path: "name/James/index.html", family: "name-page" },
-  { url: "/similar-names/kyle", path: "similar-names/kyle/index.html", family: "similar-names" },
-  { url: "/similar-names/emma", path: "similar-names/emma/index.html", family: "similar-names" },
-  { url: "/", path: "index.html", family: "homepage" },
-  { url: "/blog", path: "blog/index.html", family: "blog-hub" },
-  { url: "/names/a", path: "names/a/index.html", family: "directory" },
-  { url: "/people/john-smith", path: "people/john-smith/index.html", family: "full-name" },
-  { url: "/methodology", path: "methodology/index.html", family: "methodology" },
-  { url: "/data", path: "data/index.html", family: "open-data" },
+  { url: "/name/Kyle", path: resolveSamplePath("name/Kyle"), family: "name-page" },
+  { url: "/name/Emma", path: resolveSamplePath("name/Emma"), family: "name-page" },
+  { url: "/name/James", path: resolveSamplePath("name/James"), family: "name-page" },
+  { url: "/similar-names/kyle", path: resolveSamplePath("similar-names/kyle"), family: "similar-names" },
+  { url: "/similar-names/emma", path: resolveSamplePath("similar-names/emma"), family: "similar-names" },
+  { url: "/", path: resolveSamplePath("index"), family: "homepage" },
+  { url: "/blog", path: resolveSamplePath("blog"), family: "blog-hub" },
+  { url: "/names/a", path: resolveSamplePath("names/a"), family: "directory" },
+  { url: "/people/john-smith", path: resolveSamplePath("people/john-smith"), family: "full-name" },
+  { url: "/methodology", path: resolveSamplePath("methodology"), family: "methodology" },
+  { url: "/data", path: resolveSamplePath("data"), family: "open-data" },
 ];
 
 const htmlAuditResults = [];
 
 for (const sample of sampleRoutes) {
-  let filePath = path.join(distDir, sample.path);
-  if (!fs.existsSync(filePath)) {
-    const altPath = sample.path.endsWith("/index.html")
-      ? sample.path.replace(/\/index\.html$/, ".html")
-      : sample.path.replace(/\.html$/, "/index.html");
-    if (fs.existsSync(path.join(distDir, altPath))) {
-      filePath = path.join(distDir, altPath);
-    }
-  }
+  const filePath = path.join(distDir, sample.path);
   if (!fs.existsSync(filePath)) {
     htmlAuditResults.push({
       url: sample.url,

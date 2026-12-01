@@ -7,13 +7,19 @@ const root = path.resolve(__dirname, "..");
 const distDir = path.join(root, "dist");
 const astroDir = path.join(distDir, "_astro");
 
+function resolveDistHtml(relBase) {
+  if (relBase === "index") return path.join(distDir, "index.html");
+  const filePath = path.join(distDir, `${relBase}.html`);
+  return fs.existsSync(filePath) ? filePath : path.join(distDir, `${relBase}/index.html`);
+}
+
 // 1. Audit HTML page sizes
 const pagesToMeasure = [
-  { name: "Homepage", path: path.join(distDir, "index.html") },
-  { name: "Popular Name (/name/James)", path: path.join(distDir, "name/James/index.html") },
-  { name: "Medium Name (/name/Logan)", path: path.join(distDir, "name/Logan/index.html") },
-  { name: "Uncommon Name (/name/Uma)", path: path.join(distDir, "name/Uma/index.html") },
-  { name: "Directory Hub (/names/a)", path: path.join(distDir, "names/a/index.html") },
+  { name: "Homepage", path: resolveDistHtml("index") },
+  { name: "Popular Name (/name/James)", path: resolveDistHtml("name/James") },
+  { name: "Medium Name (/name/Logan)", path: resolveDistHtml("name/Logan") },
+  { name: "Uncommon Name (/name/Uma)", path: resolveDistHtml("name/Uma") },
+  { name: "Directory Hub (/names/a)", path: resolveDistHtml("names/a") },
 ];
 
 console.log("=== HTML DOCUMENT SIZES ===");

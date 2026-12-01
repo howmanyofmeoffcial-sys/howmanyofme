@@ -13,6 +13,19 @@ const names = new Set(canonicalNames.map((n) => n.name.toLowerCase()));
 
 console.log("=== HTTP STATUS & SOFT-404 SIMULATION ===");
 
+function resolveDistHtml(route) {
+  if (route === "/") {
+    const rootFile = path.join(distDir, "index.html");
+    return fs.existsSync(rootFile) ? rootFile : null;
+  }
+  const clean = route.replace(/^\/+/, "");
+  const fileFormat = path.join(distDir, `${clean}.html`);
+  if (fs.existsSync(fileFormat)) return fileFormat;
+  const dirFormat = path.join(distDir, `${clean}/index.html`);
+  if (fs.existsSync(dirFormat)) return dirFormat;
+  return null;
+}
+
 // 1. Check Valid Expected 200 URLs
 const validUrlsToTest = [
   "/",
@@ -26,12 +39,8 @@ const validUrlsToTest = [
 
 const validResults = [];
 for (const v of validUrlsToTest) {
-  let filePath = path.join(distDir, v === "/" ? "index.html" : `${v.slice(1)}.html`);
-  if (!fs.existsSync(filePath)) {
-    filePath = path.join(distDir, v === "/" ? "index.html" : `${v.slice(1)}/index.html`);
-  }
-  const exists = fs.existsSync(filePath);
-  if (exists) {
+  const filePath = resolveDistHtml(v);
+  if (filePath) {
     const html = fs.readFileSync(filePath, "utf8");
     const hasH1 = html.includes("<h1");
     const hasQuickAnswer = html.includes("⚡ Quick Answer") || v.startsWith("/names/") || v === "/";
@@ -64,11 +73,7 @@ const invalidUrlsToTest = [
 
 const invalidResults = [];
 for (const inv of invalidUrlsToTest) {
-  let filePath = path.join(distDir, `${inv.slice(1)}.html`);
-  if (!fs.existsSync(filePath)) {
-    filePath = path.join(distDir, `${inv.slice(1)}/index.html`);
-  }
-  const exists = fs.existsSync(filePath);
+  const exists = Boolean(resolveDistHtml(inv));
   // An invalid name should NOT exist in dist/
   invalidResults.push({
     url: inv,

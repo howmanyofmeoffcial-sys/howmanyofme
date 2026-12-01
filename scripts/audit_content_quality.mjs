@@ -19,7 +19,10 @@ const sampleNames = ["James", "Logan", "Uma", "Xander"];
 const sampleResults = [];
 
 for (const sName of sampleNames) {
-  const htmlPath = path.join(distDir, `name/${sName}/index.html`);
+  const filePath = path.join(distDir, `name/${sName}.html`);
+  const htmlPath = fs.existsSync(filePath)
+    ? filePath
+    : path.join(distDir, `name/${sName}/index.html`);
   if (fs.existsSync(htmlPath)) {
     const html = fs.readFileSync(htmlPath, "utf8");
     const titleMatch = html.match(/<title>(.*?)<\/title>/);

@@ -9,7 +9,10 @@ const distDir = path.join(root, "dist");
 
 describe("Technical SEO & Production Build Quality Suite", () => {
   it("verifies static production HTML contains complete above-the-fold SEO content", () => {
-    const kyleHtmlPath = path.join(distDir, "name/Kyle/index.html");
+    const kyleFilePath = path.join(distDir, "name/Kyle.html");
+    const kyleHtmlPath = fs.existsSync(kyleFilePath)
+      ? kyleFilePath
+      : path.join(distDir, "name/Kyle/index.html");
     if (!fs.existsSync(kyleHtmlPath)) return;
 
     const html = fs.readFileSync(kyleHtmlPath, "utf8");
